@@ -1,13 +1,21 @@
+import org.apache.commons.dbcp2.BasicDataSource;
+
+import javax.sql.DataSource;
 import java.sql.*;
 import java.util.Scanner;
 
 public class App {
     public static void main(String[] args) {
         screen();
-
     }
 
     public static void screen() {
+
+        BasicDataSource dataSource = new BasicDataSource();
+        dataSource.setUrl("jdbc:mysql://localhost:3306/northwind");
+        dataSource.setUsername("root");
+        dataSource.setPassword(null);
+
         boolean running;
         while (running = true) {
             Scanner scanner = new Scanner(System.in);
@@ -19,23 +27,25 @@ public class App {
             String input = scanner.nextLine();
 
             switch (input) {
-                case "1" -> getAllProducts();
-                case "2" -> getAllCustomers();
-                case "3" -> allCategories();
+                case "1" -> getAllProducts(dataSource);
+                case "2" -> getAllCustomers(dataSource);
+                case "3" -> allCategories(dataSource);
                 case "4" -> {
                     running = false;
                     System.exit(0);
                 }
             }
         }
+
+
     }
 
-    public static void allCategories(){
-        try(Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", "root", null)){
+    public static void allCategories(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection()) {
             PreparedStatement stmnt = connection.prepareStatement("Select * From Categories" +
                     " Order by CategoryID");
             ResultSet set = stmnt.executeQuery();
-            while(set.next()){
+            while (set.next()) {
                 String CategoryID = set.getString("CategoryID");
                 String CategoryName = set.getString("CategoryName");
 
@@ -43,42 +53,44 @@ public class App {
                 System.out.println("Category Name: " + CategoryName);
                 System.out.println("⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯");
             }
-        }catch (SQLException e){
+        } catch (SQLException e) {
             System.out.println(e);
         }
     }
 
-    public static void getAllCustomers() {
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", "root", null)) {
-            PreparedStatement statement = connection.prepareStatement("Select * From Customers" +
-                    " Order BY Country");
-            ResultSet resultSet = statement.executeQuery();
+    public static void getAllCustomers(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection();
+             PreparedStatement statement = connection.prepareStatement("Select * From Customers" +
+                     " Order BY Country");) {
 
-            while (resultSet.next()) {
-                String CustomerID = resultSet.getString("CustomerID");
-                String CompanyName = resultSet.getString("CompanyName");
-                String ContactName = resultSet.getString("ContactName");
-                String ContactTitle = resultSet.getString("ContactTitle");
-                String Address = resultSet.getString("Address");
-                String City = resultSet.getString("City");
-                String Region = resultSet.getString("Region");
-                String PostalCode = resultSet.getString("PostalCode");
-                String Country = resultSet.getString("Country");
-                String Phone = resultSet.getString("Phone");
-                String Fax = resultSet.getString("Fax");
+            try (ResultSet resultSet = statement.executeQuery()) {
 
-                System.out.println(" Customer ID : " + CustomerID);
-                System.out.println(" Company Name: " + CompanyName);
-                System.out.println(" Contact Name : " + ContactName);
-                System.out.println(" Contact Title : " + ContactTitle);
-                System.out.println(" Address: " + Address);
-                System.out.println(" City : " + City);
-                System.out.println(" Region : " + Region);
-                System.out.println(" Postal Code : " + PostalCode);
-                System.out.println(" Country : " + Country);
-                System.out.println(" Phone : " + Phone);
-                System.out.println(" Fax : " + Fax);
-                System.out.println(" ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯");
+                while (resultSet.next()) {
+                    String CustomerID = resultSet.getString("CustomerID");
+                    String CompanyName = resultSet.getString("CompanyName");
+                    String ContactName = resultSet.getString("ContactName");
+                    String ContactTitle = resultSet.getString("ContactTitle");
+                    String Address = resultSet.getString("Address");
+                    String City = resultSet.getString("City");
+                    String Region = resultSet.getString("Region");
+                    String PostalCode = resultSet.getString("PostalCode");
+                    String Country = resultSet.getString("Country");
+                    String Phone = resultSet.getString("Phone");
+                    String Fax = resultSet.getString("Fax");
+
+                    System.out.println(" Customer ID : " + CustomerID);
+                    System.out.println(" Company Name: " + CompanyName);
+                    System.out.println(" Contact Name : " + ContactName);
+                    System.out.println(" Contact Title : " + ContactTitle);
+                    System.out.println(" Address: " + Address);
+                    System.out.println(" City : " + City);
+                    System.out.println(" Region : " + Region);
+                    System.out.println(" Postal Code : " + PostalCode);
+                    System.out.println(" Country : " + Country);
+                    System.out.println(" Phone : " + Phone);
+                    System.out.println(" Fax : " + Fax);
+                    System.out.println(" ⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯");
+                }
             }
 
         } catch (SQLException e) {
@@ -86,8 +98,8 @@ public class App {
         }
     }
 
-    public static void getAllProducts() {
-        try (Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/northwind", "root", null)) {
+    public static void getAllProducts(DataSource dataSource) {
+        try (Connection connection = dataSource.getConnection()) {
             PreparedStatement statement = connection.prepareStatement("SELECT * FROM Products");
             ResultSet resultset = statement.executeQuery();
 
